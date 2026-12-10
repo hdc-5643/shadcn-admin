@@ -1,0 +1,15 @@
+import z from 'zod'
+import { createFileRoute } from '@tanstack/react-router'
+import { AnalysisDashboards } from '@/features/analysis/dashboards'
+
+const dashboardsSearchSchema = z.object({
+    page: z.number().optional().catch(1),
+    pageSize: z.number().optional().catch(10),
+})
+
+export const Route = createFileRoute(
+    '/_authenticated/analysis/dashboards/'
+)({
+    validateSearch: dashboardsSearchSchema,
+    component: AnalysisDashboards,
+})
