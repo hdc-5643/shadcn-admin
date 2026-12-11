@@ -3,6 +3,7 @@ import { AlertCircle, LoaderCircle } from 'lucide-react'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { PageBreadcrumb } from '@/components/layout/page-breadcrumb'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -51,22 +52,13 @@ export function Jobs() {
     return (
         <>
             <Header fixed>
-                <div className='me-auto' />
+                <PageBreadcrumb items={[{ title: '任务' }]} />
                 <ThemeSwitch />
                 <ConfigDrawer />
                 <ProfileDropdown />
             </Header>
 
             <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-                <div>
-                    <div>
-                        <h2 className='text-2xl font-bold tracking-tight'>任务</h2>
-                        <p className='text-muted-foreground'>
-                            查看 FastAPI 中配置的查询任务及其运行状态。
-                        </p>
-                    </div>
-                </div>
-
                 {isLoading ? (
                     <div className='flex min-h-64 items-center justify-center rounded-md border'>
                         <LoaderCircle className='me-2 size-5 animate-spin' />

@@ -1,6 +1,7 @@
 import type { KnipConfig } from 'knip'
 
 const config: KnipConfig = {
+  ignoreDependencies: ['@radix-ui/react-tabs'],
   ignore: [
     'src/components/ui/**',
     'src/components/layout/app-title.tsx',

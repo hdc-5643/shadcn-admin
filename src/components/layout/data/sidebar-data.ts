@@ -25,11 +25,6 @@ import {
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
-  user: {
-    name: 'satnaing',
-    email: 'satnaingdev@gmail.com',
-    avatar: '/avatars/shadcn.jpg',
-  },
   teams: [
     {
       name: '智趣管理后台',
@@ -149,7 +144,7 @@ export const sidebarData: SidebarData = {
           items: [
             {
               title: '个人资料',
-              url: '/settings',
+              url: '/settings/profile',
               icon: UserCog,
             },
             {

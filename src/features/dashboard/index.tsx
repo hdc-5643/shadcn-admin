@@ -8,10 +8,11 @@ import {
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { TopNav } from '@/components/layout/top-nav'
+import { PageBreadcrumb } from '@/components/layout/page-breadcrumb'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Overview } from './components/overview'
+import { OverviewInsights } from './components/overview-insights'
 import { RecentSales } from './components/recent-sales'
 
 type DashboardNavLink = {
@@ -30,21 +31,22 @@ export function Dashboard({ title = '概览', topNavLinks }: DashboardProps) {
     <>
       {/* ===== Top Heading ===== */}
       <Header>
-        {topNavLinks ? (
-          <TopNav links={topNavLinks} className='me-auto' />
-        ) : (
-          <div className='me-auto' />
-        )}
+        <PageBreadcrumb
+          items={[
+            ...(topNavLinks ?? []).map((link) => ({
+              title: link.title,
+              href: link.href,
+            })),
+            { title },
+          ]}
+        />
         <ThemeSwitch />
         <ConfigDrawer />
         <ProfileDropdown />
       </Header>
 
       {/* ===== Main ===== */}
-      <Main>
-        <div className='mb-2'>
-          <h1 className='text-2xl font-bold tracking-tight'>{title}</h1>
-        </div>
+      <Main fluid className='px-4 sm:px-6 lg:px-8'>
         <div className='space-y-4'>
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
             <Card>
@@ -153,8 +155,9 @@ export function Dashboard({ title = '概览', topNavLinks }: DashboardProps) {
             <Card className='col-span-1 lg:col-span-4'>
               <CardHeader>
                 <CardTitle>收入概览</CardTitle>
+                <CardDescription>本年度各月收入变化</CardDescription>
               </CardHeader>
-              <CardContent className='ps-2'>
+              <CardContent>
                 <Overview />
               </CardContent>
             </Card>
@@ -170,6 +173,7 @@ export function Dashboard({ title = '概览', topNavLinks }: DashboardProps) {
               </CardContent>
             </Card>
           </div>
+          <OverviewInsights />
         </div>
       </Main>
     </>

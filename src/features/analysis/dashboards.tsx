@@ -8,6 +8,7 @@ import {
     useReactTable,
 } from '@tanstack/react-table'
 import { BarChart3, Eye } from 'lucide-react'
+import { dashboards, type DashboardItem } from './dashboard-data'
 import { cn } from '@/lib/utils'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { DataTablePagination } from '@/components/data-table'
@@ -24,46 +25,11 @@ import {
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { PageBreadcrumb } from '@/components/layout/page-breadcrumb'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-type DashboardItem = {
-    id: string
-    sequence: number
-    name: string
-    description: string
-    pageCount: number
-    updatedAt: string
-}
-
 const route = getRouteApi('/_authenticated/analysis/dashboards/')
-
-const dashboards: DashboardItem[] = [
-    {
-        id: 'sales-overview',
-        sequence: 1,
-        name: '销售经营分析',
-        description: '展示收入趋势、订阅增长、销售量和近期销售表现。',
-        pageCount: 2,
-        updatedAt: '2026-12-10 09:30',
-    },
-    {
-        id: 'user-growth',
-        sequence: 2,
-        name: '用户增长分析',
-        description: '展示访问流量、独立访客、流量来源和设备分布。',
-        pageCount: 2,
-        updatedAt: '2026-12-09 16:20',
-    },
-    {
-        id: 'task-operations',
-        sequence: 3,
-        name: '任务运行监控',
-        description: '展示任务执行趋势、运行状态、成功率和任务排行。',
-        pageCount: 1,
-        updatedAt: '2026-12-10 14:00',
-    },
-]
 
 const columns: ColumnDef<DashboardItem>[] = [
     {
@@ -169,18 +135,13 @@ export function AnalysisDashboards() {
     return (
         <>
             <Header>
-                <div className='me-auto' />
+                <PageBreadcrumb items={[{ title: '仪表盘' }]} />
                 <ThemeSwitch />
                 <ConfigDrawer />
                 <ProfileDropdown />
             </Header>
 
             <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
-                <div>
-                    <h1 className='text-2xl font-bold tracking-tight'>仪表盘</h1>
-                    <p className='text-muted-foreground'>查看和管理 BI 可视化仪表盘。</p>
-                </div>
-
                 <div className='flex flex-1 flex-col gap-4'>
                     <div className='overflow-hidden rounded-md border'>
                         <Table className='min-w-4xl'>
@@ -245,8 +206,4 @@ export function AnalysisDashboards() {
             </Main>
         </>
     )
-}
-
-export function getDashboardName(dashboardId: string) {
-    return dashboards.find((dashboard) => dashboard.id === dashboardId)?.name
 }

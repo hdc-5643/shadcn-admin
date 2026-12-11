@@ -11,6 +11,7 @@ type DataTableToolbarProps<TData> = {
   searchKey?: string
   showSearch?: boolean
   showViewOptions?: boolean
+  columnLabels?: Record<string, string>
   trailingAction?: React.ReactNode
   filters?: {
     columnId: string
@@ -29,6 +30,7 @@ export function DataTableToolbar<TData>({
   searchKey,
   showSearch = true,
   showViewOptions = true,
+  columnLabels,
   trailingAction,
   filters = [],
 }: DataTableToolbarProps<TData>) {
@@ -87,7 +89,9 @@ export function DataTableToolbar<TData>({
       </div>
       <div className='flex items-center gap-2'>
         {trailingAction}
-        {showViewOptions && <DataTableViewOptions table={table} />}
+        {showViewOptions && (
+          <DataTableViewOptions table={table} columnLabels={columnLabels} />
+        )}
       </div>
     </div>
   )

@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { PageBreadcrumb } from '@/components/layout/page-breadcrumb'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { apps } from './data/apps'
@@ -84,7 +85,7 @@ export function Apps() {
     <>
       {/* ===== Top Heading ===== */}
       <Header>
-        <div className='me-auto' />
+        <PageBreadcrumb items={[{ title: '应用' }]} />
         <ThemeSwitch />
         <ConfigDrawer />
         <ProfileDropdown />
@@ -92,12 +93,8 @@ export function Apps() {
 
       {/* ===== Content ===== */}
       <Main fixed>
-        <div>
-          <h1 className='text-2xl font-bold tracking-tight'>应用集成</h1>
-          <p className='text-muted-foreground'>管理和配置您的应用集成。</p>
-        </div>
-        <div className='my-4 flex items-end justify-between sm:my-0 sm:items-center'>
-          <div className='flex flex-col gap-4 sm:my-4 sm:flex-row'>
+        <div className='mb-4 flex items-end justify-between gap-4 sm:items-center'>
+          <div className='flex flex-col gap-4 sm:flex-row'>
             <Input
               placeholder='筛选应用...'
               className='h-9 w-40 lg:w-62.5'

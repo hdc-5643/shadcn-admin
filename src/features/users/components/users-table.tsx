@@ -22,10 +22,11 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { roles } from '../data/data'
+import { roles, statusLabels } from '../data/data'
 import { type User } from '../data/schema'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { usersColumns as columns } from './users-columns'
+import { UsersPrimaryButtons } from './users-primary-buttons'
 
 type DataTableProps = {
   data: User[]
@@ -101,25 +102,31 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
     >
       <DataTableToolbar
         table={table}
-        searchPlaceholder='Filter users...'
+        searchPlaceholder='搜索用户名...'
         searchKey='username'
+        columnLabels={{
+          fullName: '姓名',
+          email: '邮箱',
+          phoneNumber: '手机号',
+        }}
         filters={[
           {
             columnId: 'status',
-            title: 'Status',
+            title: '状态',
             options: [
-              { label: 'Active', value: 'active' },
-              { label: 'Inactive', value: 'inactive' },
-              { label: 'Invited', value: 'invited' },
-              { label: 'Suspended', value: 'suspended' },
+              { label: statusLabels.active, value: 'active' },
+              { label: statusLabels.inactive, value: 'inactive' },
+              { label: statusLabels.invited, value: 'invited' },
+              { label: statusLabels.suspended, value: 'suspended' },
             ],
           },
           {
             columnId: 'role',
-            title: 'Role',
+            title: '角色',
             options: roles.map((role) => ({ ...role })),
           },
         ]}
+        trailingAction={<UsersPrimaryButtons />}
       />
       <div className='overflow-hidden rounded-md border'>
         <Table>
@@ -140,9 +147,9 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                     </TableHead>
                   )
                 })}
@@ -180,7 +187,7 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
                   colSpan={columns.length}
                   className='h-24 text-center'
                 >
-                  No results.
+                  暂无结果
                 </TableCell>
               </TableRow>
             )}

@@ -8,12 +8,16 @@ type PasswordInputProps = Omit<
   'type'
 > & {
   ref?: React.Ref<HTMLInputElement>
+  showPasswordLabel?: string
+  hidePasswordLabel?: string
 }
 
 export function PasswordInput({
   className,
   disabled,
   ref,
+  showPasswordLabel = 'Show password',
+  hidePasswordLabel = 'Hide password',
   ...props
 }: PasswordInputProps) {
   const [showPassword, setShowPassword] = React.useState(false)
@@ -37,7 +41,7 @@ export function PasswordInput({
       >
         {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
         <span className='sr-only'>
-          {showPassword ? 'Hide password' : 'Show password'}
+          {showPassword ? hidePasswordLabel : showPasswordLabel}
         </span>
       </Button>
     </div>
