@@ -58,7 +58,7 @@ export const sidebarData: SidebarData = {
         },
         {
           title: '任务',
-          url: '/jobs',
+          url: '/tasks',
           icon: ListTodo,
         },
         {

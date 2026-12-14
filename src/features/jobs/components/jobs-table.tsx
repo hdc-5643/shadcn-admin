@@ -13,7 +13,7 @@ import {
 } from '@tanstack/react-table'
 import { cn } from '@/lib/utils'
 import { useTableUrlState } from '@/hooks/use-table-url-state'
-import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+import { DataTablePagination } from '@/components/data-table'
 import {
     Table,
     TableBody,
@@ -23,20 +23,48 @@ import {
     TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
 import { executionStatuses, scheduleStatuses } from '../data/data'
 import { type Job } from '../data/schema'
-import { jobsColumns as columns } from './jobs-columns'
+import { getJobsColumns } from './jobs-columns'
 
-const route = getRouteApi('/_authenticated/jobs/')
+const route = getRouteApi('/_authenticated/tasks/')
 
 type JobsTableProps = {
     data: Job[]
     isRefreshing: boolean
+    executingJobId: number | null
+    canManage: boolean
     onRefresh: () => void
+    onExecute: (job: Job) => void
+    onSchedule: (job: Job) => void
+    onParameters: (job: Job) => void
 }
 
-export function JobsTable({ data, isRefreshing, onRefresh }: JobsTableProps) {
+export function JobsTable({
+    data,
+    isRefreshing,
+    executingJobId,
+    canManage,
+    onRefresh,
+    onExecute,
+    onSchedule,
+    onParameters,
+}: JobsTableProps) {
     const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
+    const columns = getJobsColumns({
+        onExecute,
+        onSchedule,
+        onParameters,
+        executingJobId,
+        canManage,
+    })
 
     const {
         globalFilter,
@@ -52,8 +80,8 @@ export function JobsTable({ data, isRefreshing, onRefresh }: JobsTableProps) {
         pagination: { defaultPage: 1, defaultPageSize: 10 },
         globalFilter: { enabled: false, key: 'filter' },
         columnFilters: [
-            { columnId: 'scheduleStatus', searchKey: 'schedule', type: 'array' },
-            { columnId: 'executionStatus', searchKey: 'execution', type: 'array' },
+            { columnId: 'scheduleStatus', searchKey: 'schedule', type: 'string' },
+            { columnId: 'executionStatus', searchKey: 'execution', type: 'string' },
         ],
     })
 
@@ -92,38 +120,70 @@ export function JobsTable({ data, isRefreshing, onRefresh }: JobsTableProps) {
 
     return (
         <div className='flex flex-1 flex-col gap-4'>
-            <DataTableToolbar
-                table={table}
-                showSearch={false}
-                showViewOptions={false}
-                trailingAction={
-                    <Button
-                        variant='outline'
-                        size='sm'
-                        onClick={onRefresh}
-                        disabled={isRefreshing}
-                    >
-                        <RefreshCw
-                            className={isRefreshing ? 'animate-spin' : undefined}
-                        />
-                        刷新
-                    </Button>
-                }
-                filters={[
-                    {
-                        columnId: 'scheduleStatus',
-                        title: '定时状态',
-                        options: scheduleStatuses,
-                    },
-                    {
-                        columnId: 'executionStatus',
-                        title: '执行状态',
-                        options: executionStatuses,
-                    },
-                ]}
-            />
+            <div className='flex flex-wrap items-center gap-2'>
+                <Select
+                    value={
+                        (table.getColumn('scheduleStatus')?.getFilterValue() as string) ||
+                        'all'
+                    }
+                    onValueChange={(value) =>
+                        table
+                            .getColumn('scheduleStatus')
+                            ?.setFilterValue(value === 'all' ? undefined : value)
+                    }
+                >
+                    <SelectTrigger size='sm' className='w-32'>
+                        <SelectValue placeholder='定时状态' />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value='all'>定时状态</SelectItem>
+                        {scheduleStatuses.map((status) => (
+                            <SelectItem key={status.value} value={status.value}>
+                                <status.icon />
+                                {status.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Select
+                    value={
+                        (table.getColumn('executionStatus')?.getFilterValue() as string) ||
+                        'all'
+                    }
+                    onValueChange={(value) =>
+                        table
+                            .getColumn('executionStatus')
+                            ?.setFilterValue(value === 'all' ? undefined : value)
+                    }
+                >
+                    <SelectTrigger size='sm' className='w-32'>
+                        <SelectValue placeholder='执行状态' />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value='all'>执行状态</SelectItem>
+                        {executionStatuses.map((status) => (
+                            <SelectItem key={status.value} value={status.value}>
+                                <status.icon />
+                                {status.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <Button
+                    variant='outline'
+                    size='sm'
+                    className='ml-auto'
+                    onClick={onRefresh}
+                    disabled={isRefreshing}
+                >
+                    <RefreshCw
+                        className={isRefreshing ? 'animate-spin' : undefined}
+                    />
+                    刷新
+                </Button>
+            </div>
             <div className='overflow-hidden rounded-md border'>
-                <Table className='min-w-4xl'>
+                <Table className='min-w-5xl table-fixed'>
                     <TableHeader>
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>

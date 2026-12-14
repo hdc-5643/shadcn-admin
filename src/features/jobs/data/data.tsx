@@ -2,13 +2,18 @@ import { CalendarClock, CalendarOff, CircleCheck, CircleX } from 'lucide-react'
 
 export const scheduleStatuses = [
     {
-        label: '已启用',
+        label: '运行中',
         value: 'enabled' as const,
         icon: CalendarClock,
     },
     {
-        label: '未启用',
-        value: 'disabled' as const,
+        label: '已暂停',
+        value: 'paused' as const,
+        icon: CalendarOff,
+    },
+    {
+        label: '未配置',
+        value: 'unconfigured' as const,
         icon: CalendarOff,
     },
 ]

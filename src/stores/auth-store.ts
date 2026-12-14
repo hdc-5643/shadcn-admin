@@ -1,53 +1,72 @@
 import { create } from 'zustand'
-import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 
-const ACCESS_TOKEN = 'thisisjustarandomstring'
-
-interface AuthUser {
-  accountNo: string
+export interface AuthUser {
+  id: number
+  username: string
   email: string
-  role: string[]
-  exp: number
+  display_name: string | null
+  role: string
+  is_active: boolean
+  avatar_url?: string | null
 }
 
 interface AuthState {
   auth: {
     user: AuthUser | null
-    setUser: (user: AuthUser | null) => void
     accessToken: string
+    isAuthenticated: boolean
+    isInitializing: boolean
+    setUser: (user: AuthUser | null) => void
     setAccessToken: (accessToken: string) => void
-    resetAccessToken: () => void
+    setSession: (accessToken: string, user: AuthUser) => void
+    setInitializing: (isInitializing: boolean) => void
+    clearSession: () => void
     reset: () => void
   }
 }
 
-export const useAuthStore = create<AuthState>()((set) => {
-  const cookieState = getCookie(ACCESS_TOKEN)
-  const initToken = cookieState ? JSON.parse(cookieState) : ''
-  return {
-    auth: {
-      user: null,
-      setUser: (user) =>
-        set((state) => ({ ...state, auth: { ...state.auth, user } })),
-      accessToken: initToken,
-      setAccessToken: (accessToken) =>
-        set((state) => {
-          setCookie(ACCESS_TOKEN, JSON.stringify(accessToken))
-          return { ...state, auth: { ...state.auth, accessToken } }
-        }),
-      resetAccessToken: () =>
-        set((state) => {
-          removeCookie(ACCESS_TOKEN)
-          return { ...state, auth: { ...state.auth, accessToken: '' } }
-        }),
-      reset: () =>
-        set((state) => {
-          removeCookie(ACCESS_TOKEN)
-          return {
-            ...state,
-            auth: { ...state.auth, user: null, accessToken: '' },
-          }
-        }),
-    },
-  }
-})
+export const useAuthStore = create<AuthState>()((set) => ({
+  auth: {
+    user: null,
+    accessToken: '',
+    isAuthenticated: false,
+    isInitializing: true,
+    setUser: (user) =>
+      set((state) => ({
+        auth: {
+          ...state.auth,
+          user,
+          isAuthenticated: Boolean(user && state.auth.accessToken),
+        },
+      })),
+    setAccessToken: (accessToken) =>
+      set((state) => ({
+        auth: {
+          ...state.auth,
+          accessToken,
+          isAuthenticated: Boolean(accessToken && state.auth.user),
+        },
+      })),
+    setSession: (accessToken, user) =>
+      set((state) => ({
+        auth: {
+          ...state.auth,
+          accessToken,
+          user,
+          isAuthenticated: true,
+        },
+      })),
+    setInitializing: (isInitializing) =>
+      set((state) => ({ auth: { ...state.auth, isInitializing } })),
+    clearSession: () =>
+      set((state) => ({
+        auth: {
+          ...state.auth,
+          user: null,
+          accessToken: '',
+          isAuthenticated: false,
+        },
+      })),
+    reset: () => useAuthStore.getState().auth.clearSession(),
+  },
+}))
